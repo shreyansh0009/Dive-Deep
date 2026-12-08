@@ -1,0 +1,186 @@
+:root {
+  --bg: #0d1117;
+  --panel: #161d27;
+  --line: #2a3441;
+  --text: #e8edf3;
+  --muted: #93a1b3;
+  --accent: #4cc9b0;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+main {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 3rem 1.25rem;
+}
+
+header {
+  margin-bottom: 1.75rem;
+}
+
+h1 {
+  font-size: 2.25rem;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  margin-top: 2.5rem;
+  font-size: 1.35rem;
+}
+
+h3 {
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+
+a {
+  color: var(--accent);
+}
+
+span,
+.note,
+header p,
+footer {
+  color: var(--muted);
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+input[type="text"] {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: inherit;
+  font: inherit;
+}
+
+.picker {
+  position: relative;
+}
+
+.suggestions {
+  position: absolute;
+  z-index: 1;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 12px 30px #0008;
+}
+
+.suggestions li {
+  padding: 0.6rem 1rem;
+  cursor: pointer;
+}
+
+.suggestions li[aria-selected="true"] {
+  background: var(--line);
+}
+
+.picks,
+.taste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.picks li,
+.taste li {
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.picks button {
+  margin-left: 0.4rem;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.actions > button {
+  padding: 0.75rem 1.4rem;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #06211c;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.actions > button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.actions label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0.9rem;
+  margin-top: 0.9rem;
+}
+
+.cards li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  font-size: 0.92rem;
+}
+
+.cards a {
+  margin-top: auto;
+}
+
+.why {
+  color: var(--accent);
+}
+
+footer {
+  margin-top: 3.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.82rem;
+}
+
+.notice {
+  margin-top: 2rem;
+}

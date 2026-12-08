@@ -46,3 +46,11 @@ next-env.d.ts
 .eslintcache
 .turbo
 .swc
+
+# python pipeline
+.venv/
+__pycache__/
+.pytest_cache/
+
+# downloaded datasets and generated files (licensed separately, never commit)
+/data/
