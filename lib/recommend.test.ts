@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { recommend, type Library, type Movie } from "./recommend";
 
 function movie(title: string, tags: [number, number][]): Movie {
-  return { title, year: 2000, genres: [], director: "", cast: [], imdb: null, likes: 1, hasContent: true, tags };
+  return { movieId: title.length * 100, title, year: 2000, genres: [], director: "", cast: [], imdb: null, likes: 1, hasContent: true, tags };
 }
 
 // Movie 0 is the pick. Content points to 1, viewers point to 2.
@@ -36,6 +36,18 @@ describe("recommend", () => {
     const movies = library.movies.map((entry, id) => (id === 1 ? { ...entry, likes: 99 } : entry));
     const gems = recommend({ ...library, movies, blockbusters: 1 }, [0], true);
     expect([...gems.closest, ...gems.alsoLike].map((card) => card.title)).toEqual(["Loved"]);
+  });
+
+  it("carries each list's score and the MovieLens id", () => {
+    const short = recommend(library, [0], false, { listSize: 1 });
+    expect(short.closest).toMatchObject([{ title: "Similar", movieId: 700, score: 1 }]);
+    expect(short.alsoLike).toMatchObject([{ title: "Loved", score: 1 }]);
+  });
+
+  it("lengthens the viewer list when there are no closest matches", () => {
+    const movies = library.movies.map((entry, id) => (id === 0 ? { ...entry, hasContent: false } : entry));
+    const alone = recommend({ ...library, movies }, [0], false, { listSize: 1, aloneSize: 2 });
+    expect(alone.alsoLike.map((card) => card.title)).toEqual(["Loved", "Similar"]);
   });
 
   it("explains taste and shared descriptions", () => {

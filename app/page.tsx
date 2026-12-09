@@ -1,133 +1,45 @@
-"use client";
+import { Suspense } from "react";
+import { Explorer } from "@/components/explore/explorer";
+import { frame } from "@/components/site/chrome";
 
-import { useState } from "react";
-import { MoviePicker } from "./MoviePicker";
-import type { Card, Recommendations, Suggestion } from "../lib/types";
-
-function Cards({ heading, note, movies }: { heading: string; note: string; movies: Card[] }) {
+export default function Home() {
   return (
-    <section>
-      <h2>{heading}</h2>
-      <p className="note">{note}</p>
-      <ol className="cards">
-        {movies.map((movie) => (
-          <li key={movie.id}>
-            <h3>
-              {movie.title} <span>{movie.year}</span>
-            </h3>
-            <p className="note">{movie.genres.join(" · ")}</p>
-            {movie.director && <p>Directed by {movie.director}</p>}
-            {movie.cast.length > 0 && <p className="note">{movie.cast.join(", ")}</p>}
-            {movie.why.length > 0 && <p className="why">Why: {movie.why.join(", ")}</p>}
-            {movie.imdb && (
-              <a href={`https://www.imdb.com/title/${movie.imdb}/`} target="_blank" rel="noreferrer">
-                IMDb ↗
-              </a>
-            )}
-          </li>
-        ))}
-      </ol>
-    </section>
+    <>
+      <Suspense>
+        <Explorer />
+      </Suspense>
+      <HowItWorks />
+    </>
   );
 }
 
-export default function Home() {
-  const [picks, setPicks] = useState<Suggestion[]>([]);
-  const [hiddenGems, setHiddenGems] = useState(false);
-  const [results, setResults] = useState<Recommendations | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+const STEPS: [string, string][] = [
+  [
+    "Content",
+    "Most films made before 2014 have scores for 1,084 descriptions from the Tag Genome, such as “dark”, “twist ending” or “talky”. Two films count as close when their scores rise and fall together across all of them.",
+  ],
+  [
+    "Viewers",
+    "From 32 million MovieLens ratings, a 4 or 5 counts as a like. A model trained on those likes learns how much liking one film points to each other film. This covers newer films too.",
+  ],
+  [
+    "The graph",
+    "The centre film’s twelve closest films by content and twelve by viewers fill the graph; a film without content scores gets twenty-four by viewers. Lines between neighbours show the strongest links among them.",
+  ],
+];
 
-  function changePicks(next: Suggestion[]) {
-    setPicks(next);
-    setResults(null);
-    setError("");
-  }
-
-  async function find(gems: boolean) {
-    setLoading(true);
-    setError("");
-    try {
-      const response = await fetch("/api/recommend", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ids: picks.map((pick) => pick.id), hiddenGems: gems }),
-      });
-      if (!response.ok) throw new Error();
-      setResults(await response.json());
-    } catch {
-      setError("Could not get suggestions. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  }
-
+function HowItWorks() {
   return (
-    <main>
-      <header>
-        <h1>Dive Deep</h1>
-        <p>Name a few movies you enjoyed. We find what to watch next.</p>
-      </header>
-
-      <MoviePicker picks={picks} onChange={changePicks} />
-
-      <div className="actions">
-        <button type="button" disabled={!picks.length || loading} onClick={() => find(hiddenGems)}>
-          {loading ? "Searching…" : "Find my interest"}
-        </button>
-        <label>
-          <input
-            type="checkbox"
-            checked={hiddenGems}
-            onChange={(event) => {
-              setHiddenGems(event.target.checked);
-              if (results) find(event.target.checked);
-            }}
-          />
-          Hidden gems (leave out the 500 most popular movies)
-        </label>
+    <section id="how-it-works" className={`${frame} mt-24 scroll-mt-8`}>
+      <h2 className="border-b border-foreground pb-3 font-sans text-[0.95rem] font-normal">How it works</h2>
+      <div className="grid gap-x-12 gap-y-8 pt-8 md:grid-cols-3">
+        {STEPS.map(([title, text]) => (
+          <div key={title} className="flex flex-col gap-2">
+            <h3 className="text-[1.35rem]">{title}</h3>
+            <p className="max-w-[60ch] leading-relaxed text-foreground/80">{text}</p>
+          </div>
+        ))}
       </div>
-      {error && <p role="alert">{error}</p>}
-
-      {results && (
-        <div aria-live="polite">
-          {results.unscored.length > 0 && (
-            <p className="note notice">
-              We have no content data for {results.unscored.join(", ")} (common for films after 2013). Viewer
-              data still covers {results.unscored.length > 1 ? "them" : "it"}.
-            </p>
-          )}
-          {results.closest.length > 0 && (
-            <>
-              <section>
-                <h2>Your taste</h2>
-                <ul className="taste">
-                  {results.taste.map((tag) => (
-                    <li key={tag}>{tag}</li>
-                  ))}
-                </ul>
-              </section>
-              <Cards
-                heading="Closest matches"
-                note="Movies that feel like your picks."
-                movies={results.closest}
-              />
-            </>
-          )}
-          <Cards
-            heading="You may also like"
-            note="What people with similar favourites enjoyed."
-            movies={results.alsoLike}
-          />
-        </div>
-      )}
-
-      <footer>
-        Data: <a href="https://grouplens.org/datasets/movielens/">MovieLens 32M and Tag Genome 2021</a> by
-        GroupLens and collaborators (Harper &amp; Konstan 2015; Kotkov et al. 2021; Vig et al. 2012). Tag
-        Genome is licensed CC BY-NC 3.0. Non-commercial use only. Not endorsed by GroupLens or the University
-        of Minnesota.
-      </footer>
-    </main>
+    </section>
   );
 }

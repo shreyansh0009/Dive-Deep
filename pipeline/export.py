@@ -51,6 +51,8 @@ def main() -> None:
 
     movies = [
         {
+            # MovieLens id: stable across catalogue rebuilds, so the website's share URLs use it.
+            "movieId": int(row.movie_id),
             "title": row.title,
             "year": None if pd.isna(row.year) else int(row.year),
             "genres": list(row.genres),

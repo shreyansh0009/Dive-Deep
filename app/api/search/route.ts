@@ -7,6 +7,7 @@ export function GET(request: Request) {
   const library = loadLibrary();
   const results: Suggestion[] = search(query, library.names, library.likes).map((id) => ({
     id,
+    movieId: library.movies[id].movieId,
     title: library.movies[id].title,
     year: library.movies[id].year,
   }));

@@ -1,186 +1,141 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Editorial light theme: white page, black text, thin grey and black rules,
+ * one red accent. shadcn components read these tokens.
+ */
 :root {
-  --bg: #0d1117;
-  --panel: #161d27;
-  --line: #2a3441;
-  --text: #e8edf3;
-  --muted: #93a1b3;
-  --accent: #4cc9b0;
-  color-scheme: dark;
+  --background: #ffffff;
+  --foreground: #000000;
+  --card: #ffffff;
+  --card-foreground: #000000;
+  --popover: #ffffff;
+  --popover-foreground: #000000;
+  --primary: #a31f1a;
+  --primary-foreground: #ffffff;
+  --secondary: #f4f4f4;
+  --secondary-foreground: #000000;
+  --muted: #f4f4f4;
+  --muted-foreground: #5c5c5c;
+  --accent: #f4f4f4;
+  --accent-foreground: #000000;
+  --destructive: #a31f1a;
+  --border: #d9d9d9;
+  --input: #d9d9d9;
+  --ring: #a31f1a;
+  --radius: 0rem;
+  /* Graph lines and the hover tooltip. */
+  --graph-line: #8f8f8f;
+  --tooltip: #1a1a1a;
+  --tooltip-foreground: #ffffff;
+  --chart-1: #a31f1a;
+  --chart-2: #5c5c5c;
+  --chart-3: #8f8f8f;
+  --chart-4: #bdbdbd;
+  --chart-5: #000000;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #000000;
+  --sidebar-primary: #a31f1a;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f4f4f4;
+  --sidebar-accent-foreground: #000000;
+  --sidebar-border: #d9d9d9;
+  --sidebar-ring: #a31f1a;
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, "Times New Roman", serif;
+  --font-heading: var(--font-serif);
+  --color-graph-line: var(--graph-line);
+  --color-tooltip: var(--tooltip);
+  --color-tooltip-foreground: var(--tooltip-foreground);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-body {
-  background: var(--bg);
-  color: var(--text);
-  font: 16px/1.5 system-ui, sans-serif;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading;
+  }
 }
 
-main {
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: 3rem 1.25rem;
+/*
+ * The graph. Positions and scale are written each frame by MovieGraph; these rules
+ * handle highlighting, which React sets through data attributes.
+ */
+@layer components {
+  .graph-node,
+  .graph-edge {
+    transition:
+      opacity 200ms ease,
+      border-color 150ms ease,
+      stroke 150ms ease;
+  }
+  .graph[data-active] .graph-node:not([data-near]),
+  .graph[data-active] .graph-edge:not([data-hot]) {
+    opacity: 0.15;
+  }
+  .graph-edge[data-hot] {
+    stroke: var(--primary);
+    stroke-opacity: 1;
+  }
 }
 
-header {
-  margin-bottom: 1.75rem;
-}
-
-h1 {
-  font-size: 2.25rem;
-  letter-spacing: -0.02em;
-}
-
-h2 {
-  margin-top: 2.5rem;
-  font-size: 1.35rem;
-}
-
-h3 {
-  font-size: 1.05rem;
-  line-height: 1.3;
-}
-
-a {
-  color: var(--accent);
-}
-
-span,
-.note,
-header p,
-footer {
-  color: var(--muted);
-}
-
-ul,
-ol {
-  list-style: none;
-}
-
-input[type="text"] {
-  width: 100%;
-  padding: 0.85rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--panel);
-  color: inherit;
-  font: inherit;
-}
-
-.picker {
-  position: relative;
-}
-
-.suggestions {
-  position: absolute;
-  z-index: 1;
-  width: 100%;
-  overflow: hidden;
-  border-radius: 10px;
-  background: var(--panel);
-  box-shadow: 0 12px 30px #0008;
-}
-
-.suggestions li {
-  padding: 0.6rem 1rem;
-  cursor: pointer;
-}
-
-.suggestions li[aria-selected="true"] {
-  background: var(--line);
-}
-
-.picks,
-.taste {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-}
-
-.picks li,
-.taste li {
-  padding: 0.3rem 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-}
-
-.picks button {
-  margin-left: 0.4rem;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font-size: 1.1rem;
-  cursor: pointer;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1.25rem;
-  margin-top: 1.25rem;
-}
-
-.actions > button {
-  padding: 0.75rem 1.4rem;
-  border: 0;
-  border-radius: 10px;
-  background: var(--accent);
-  color: #06211c;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.actions > button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.actions label {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-}
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 0.9rem;
-  margin-top: 0.9rem;
-}
-
-.cards li {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  padding: 1rem;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--panel);
-  font-size: 0.92rem;
-}
-
-.cards a {
-  margin-top: auto;
-}
-
-.why {
-  color: var(--accent);
-}
-
-footer {
-  margin-top: 3.5rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--line);
-  font-size: 0.82rem;
-}
-
-.notice {
-  margin-top: 2rem;
+@media (prefers-reduced-motion: reduce) {
+  .graph-node,
+  .graph-edge {
+    transition: none;
+  }
 }

@@ -11,7 +11,12 @@ type Exported = {
   movies: Movie[];
 };
 
-type Loaded = Library & { names: string[]; likes: number[] };
+type Loaded = Library & {
+  names: string[];
+  likes: number[];
+  /** MovieLens id to catalogue row. */
+  byMovieId: Map<number, number>;
+};
 
 let cached: Loaded | undefined;
 
@@ -36,6 +41,10 @@ export function loadLibrary(): Loaded {
     throw new Error("neighbours.bin does not match movies.json. Run pipeline/export.py again.");
   }
   const block = (position: number) => new Uint16Array(buffer, position * size * 2, size);
+  const byMovieId = new Map(meta.movies.map((movie, id) => [movie.movieId, id]));
+  if (byMovieId.size !== meta.movies.length) {
+    throw new Error("movies.json has no MovieLens ids. Run pipeline/export.py again.");
+  }
 
   cached = {
     movies: meta.movies,
@@ -46,6 +55,7 @@ export function loadLibrary(): Loaded {
     collab: { k: meta.neighbours, indices: block(2), weights: block(3) },
     names: meta.movies.map((movie) => normalise(movie.title)),
     likes: meta.movies.map((movie) => movie.likes),
+    byMovieId,
   };
   return cached;
 }
